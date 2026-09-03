@@ -78,14 +78,25 @@ name = "improved-telegram"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "mintotp" },
     { name = "python-dotenv" },
     { name = "selenium" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "mintotp", specifier = ">=0.3.0" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "selenium", specifier = ">=4.48.0" },
+]
+
+[[package]]
+name = "mintotp"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c0/b4/126c898d8bdd6d73ee702cf221ab8ddfb8c53db9bc101272542e478eba20/mintotp-0.3.0.tar.gz", hash = "sha256:d0f4db5edb38a7481120176a526e8c29539b9e80581dd2dcc1811557d77cfad5", size = 8400, upload-time = "2021-02-15T05:48:16.985Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/15/1d/d6bf77eb368bb74a3183e9294a4f5b6eb593371f276aa6d166ad144712cb/mintotp-0.3.0-py3-none-any.whl", hash = "sha256:eadee8531d9ee95eda92fd17949137454acd1d2a001dcf68f99bb8de56f06468", size = 3664, upload-time = "2021-02-15T05:48:15.488Z" },
 ]
 
 [[package]]

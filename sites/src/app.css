@@ -1,0 +1,419 @@
+:root {
+	/* a cool desk under white index cards, with a highlighter as the one loud color */
+	--desk: #e9ecf1;
+	--paper: #ffffff;
+	--ink: #1b1f27;
+	--graphite: #5b6474;
+	--hairline: #d3d9e2;
+	--margin: #ec7a84;
+	--highlight: #ffe45e;
+	--on-highlight: #1b1f27;
+	--pencil: #3f4550;
+	--pen: #2f5fd0;
+	--good: #13875b;
+	--good-soft: #d6f1e4;
+	--bad: #cf3b3b;
+	--bad-soft: #fbe0de;
+	--shadow-card: 0 1px 2px rgb(22 32 52 / 0.08), 0 18px 36px -18px rgb(22 32 52 / 0.35);
+	--shadow-low: 0 1px 2px rgb(22 32 52 / 0.08), 0 6px 14px -8px rgb(22 32 52 / 0.22);
+
+	--display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+	--text: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+
+	color-scheme: light;
+}
+
+/* dark is the default; <html> carries the choice */
+:root[data-theme='dark'] {
+	--desk: #1c2029;
+	--paper: #272c37;
+	--ink: #e9edf3;
+	--graphite: #9ba4b3;
+	--hairline: #363d4b;
+	--margin: rgb(236 122 132 / 0.5);
+	--highlight: #f5d949;
+	--pencil: #d0d5de;
+	--pen: #86a8ff;
+	--good: #3fc48d;
+	--good-soft: rgb(63 196 141 / 0.15);
+	--bad: #f07272;
+	--bad-soft: rgb(240 114 114 / 0.15);
+	/* shadows barely read on a dark desk, so cards also get a faint edge */
+	--shadow-card:
+		0 0 0 1px rgb(255 255 255 / 0.045), 0 1px 2px rgb(0 0 0 / 0.35),
+		0 22px 40px -20px rgb(0 0 0 / 0.75);
+	--shadow-low:
+		0 0 0 1px rgb(255 255 255 / 0.045), 0 1px 2px rgb(0 0 0 / 0.3),
+		0 8px 16px -10px rgb(0 0 0 / 0.6);
+
+	color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+}
+
+/* switching themes fades the colors over instead of snapping */
+html.theming *,
+html.theming *::before,
+html.theming *::after {
+	transition:
+		background-color 0.35s,
+		color 0.35s,
+		border-color 0.35s,
+		box-shadow 0.35s,
+		fill 0.35s,
+		stroke 0.35s !important;
+}
+
+body {
+	margin: 0;
+	background: var(--desk);
+	color: var(--ink);
+	font-family: var(--text);
+	font-size: 1rem;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+
+::selection {
+	background: var(--highlight);
+	color: var(--on-highlight);
+}
+
+:focus-visible {
+	outline: 2px solid var(--pen);
+	outline-offset: 2px;
+}
+
+button,
+input,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+	border: 0;
+	background: none;
+	padding: 0;
+}
+
+button:disabled {
+	cursor: default;
+	opacity: 0.35;
+}
+
+/* the few button shapes every mode shares */
+
+.primary,
+.secondary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 46px;
+	padding: 0 22px;
+	border-radius: 6px;
+	font-family: var(--display);
+	font-size: 1rem;
+	font-weight: 600;
+	transition:
+		background-color 0.15s,
+		border-color 0.15s,
+		transform 0.15s;
+}
+
+.primary {
+	background: var(--ink);
+	color: var(--desk);
+}
+
+.primary:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--ink) 86%, var(--desk));
+}
+
+.secondary {
+	border: 1.5px solid var(--hairline);
+	color: var(--ink);
+}
+
+.secondary:hover:not(:disabled) {
+	border-color: var(--graphite);
+}
+
+.primary:active:not(:disabled),
+.secondary:active:not(:disabled) {
+	transform: scale(0.98);
+}
+
+.icon {
+	display: inline-grid;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	border-radius: 6px;
+	color: var(--graphite);
+	transition:
+		background-color 0.15s,
+		color 0.15s;
+}
+
+.icon:hover:not(:disabled) {
+	background: color-mix(in srgb, var(--ink) 7%, transparent);
+	color: var(--ink);
+}
+
+.icon[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--ink) 10%, transparent);
+	color: var(--ink);
+}
+
+/*
+ * one visual language for choosing: an ink tint marks what's selected, the highlighter is
+ * kept for what the viewer marked themselves (stars, a picked tile, a record)
+ */
+
+/* one of a few: a tinted track with the picked one lifted out on paper */
+.segments {
+	display: flex;
+	padding: 3px;
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.segments button {
+	flex: 1;
+	padding: 6px 12px;
+	border-radius: 4px;
+	font-size: 0.875rem;
+	color: var(--graphite);
+	white-space: nowrap;
+	transition:
+		background-color 0.15s,
+		color 0.15s,
+		box-shadow 0.15s;
+}
+
+.segments button:hover:not(:disabled) {
+	color: var(--ink);
+}
+
+.segments button:is([aria-checked='true'], [aria-pressed='true']) {
+	background: var(--paper);
+	color: var(--ink);
+	box-shadow: var(--shadow-low);
+}
+
+/* several that can be on together */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 38px;
+	padding: 0 14px;
+	border: 1.5px solid var(--hairline);
+	border-radius: 6px;
+	font-size: 0.875rem;
+	color: var(--graphite);
+	transition:
+		background-color 0.15s,
+		border-color 0.15s,
+		color 0.15s;
+}
+
+.chip:hover:not(:disabled) {
+	border-color: var(--graphite);
+	color: var(--ink);
+}
+
+.chip[aria-pressed='true'] {
+	border-color: var(--ink);
+	background: color-mix(in srgb, var(--ink) 7%, transparent);
+	color: var(--ink);
+}
+
+/* on or off */
+.switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+	user-select: none;
+}
+
+.switch input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.knob {
+	position: relative;
+	flex: none;
+	width: 36px;
+	height: 22px;
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--ink) 18%, transparent);
+	transition: background-color 0.2s;
+}
+
+.knob::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--paper);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+	transition: transform 0.25s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+.switch input:checked + .knob {
+	background: var(--ink);
+}
+
+.switch input:checked + .knob::after {
+	transform: translateX(14px);
+}
+
+.switch input:disabled + .knob {
+	opacity: 0.4;
+}
+
+.switch input:focus-visible + .knob {
+	outline: 2px solid var(--pen);
+	outline-offset: 2px;
+}
+
+/* names a group of controls */
+.label {
+	font-family: var(--display);
+	font-size: 1rem;
+	font-weight: 650;
+	letter-spacing: -0.01em;
+}
+
+/* the screens between rounds and games: an empty outline on the desk, content centered */
+.panel {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 28px;
+	min-height: 440px;
+	padding: 32px 20px;
+	border: 1.5px dashed var(--hairline);
+	border-radius: 6px;
+	text-align: center;
+}
+
+.panel .how {
+	max-width: 34ch;
+	font-size: 1.125rem;
+}
+
+/* the one number a screen is about: a time, a score */
+.figure {
+	padding: 0 12px;
+	font-family: var(--display);
+	font-size: clamp(4rem, 14vw, 6rem);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.05em;
+	font-variant-numeric: tabular-nums;
+}
+
+.figure small {
+	margin-left: 4px;
+	font-size: 0.4em;
+	letter-spacing: 0;
+	color: var(--graphite);
+}
+
+/* a new record gets the highlighter */
+.figure.record {
+	background: linear-gradient(transparent 55%, var(--highlight) 55% 88%, transparent 88%);
+}
+
+/* smaller counts that sit together, each over its label */
+.stats {
+	display: flex;
+	justify-content: center;
+	gap: clamp(28px, 7vw, 56px);
+}
+
+.stat {
+	display: grid;
+	justify-items: center;
+	gap: 6px;
+	font-family: var(--display);
+	font-weight: 600;
+	color: var(--graphite);
+}
+
+.stat b {
+	font-size: 2.75rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.04em;
+	color: var(--ink);
+	font-variant-numeric: tabular-nums;
+}
+
+.stat.good b {
+	color: var(--good);
+}
+
+.stat.fair b {
+	color: color-mix(in srgb, var(--good) 55%, var(--ink));
+}
+
+.stat.bad b {
+	color: var(--bad);
+}
+
+/* quiet words under or beside a figure */
+.caption {
+	font-family: var(--display);
+	font-weight: 600;
+	color: var(--graphite);
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
+}
+
+.num {
+	font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

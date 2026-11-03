@@ -3,6 +3,7 @@
 	import { fly } from 'svelte/transition';
 	import { gsap } from 'gsap';
 	import { load, save, type Deck, type Term } from './deck.svelte';
+	import Rich from './Rich.svelte';
 	import { grade, shuffle } from './answers';
 
 	let { deck }: { deck: Deck } = $props();
@@ -188,7 +189,7 @@
 		<div class="arena" class:crashed={phase === 'copy'} bind:this={arena}>
 			{#if item}
 				<div class="rock" bind:this={rock}>
-					<p>{item.definition}</p>
+					<p><Rich text={item.definition} gloss={false} /></p>
 				</div>
 			{/if}
 		</div>
@@ -201,7 +202,7 @@
 			}}
 		>
 			{#if phase === 'copy' && item}
-				<p class="answer" in:fly={{ y: 8, duration: 220 }}>{item.term}</p>
+				<p class="answer" in:fly={{ y: 8, duration: 220 }}><Rich text={item.term} gloss={false} /></p>
 			{/if}
 			<input
 				bind:this={input}

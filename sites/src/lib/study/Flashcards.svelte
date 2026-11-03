@@ -17,6 +17,8 @@
 	import Pause from '@lucide/svelte/icons/pause';
 	import Star from '@lucide/svelte/icons/star';
 	import { load, save, type Deck } from './deck.svelte';
+	import Rich from './Rich.svelte';
+	import { plain } from './rich.svelte';
 	import { shuffle } from './answers';
 
 	let { deck, focus = $bindable(null) }: { deck: Deck; focus?: string | null } = $props();
@@ -453,10 +455,14 @@
 			>
 				<div class="flipper" bind:this={flipper}>
 					<div class="face front" class:definition={deck.definitionUp} aria-hidden={flipped}>
-						<p style:--fit={fit(card.term)}>{deck.definitionUp ? card.definition : card.term}</p>
+						<p style:--fit={fit(plain(card.term))}>
+							<Rich text={deck.definitionUp ? card.definition : card.term} />
+						</p>
 					</div>
 					<div class="face back" class:definition={!deck.definitionUp} aria-hidden={!flipped}>
-						<p style:--fit={fit(card.term)}>{deck.definitionUp ? card.term : card.definition}</p>
+						<p style:--fit={fit(plain(card.term))}>
+							<Rich text={deck.definitionUp ? card.term : card.definition} />
+						</p>
 					</div>
 				</div>
 				<span class="tint known" bind:this={tintKnown}><Check size={44} strokeWidth={2.5} /></span>

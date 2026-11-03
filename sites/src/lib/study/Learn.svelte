@@ -3,6 +3,7 @@
 	import { fly } from 'svelte/transition';
 	import { gsap } from 'gsap';
 	import { load, save, type Deck, type Term } from './deck.svelte';
+	import Rich from './Rich.svelte';
 	import { choices, grade, shuffle, type Grade } from './answers';
 
 	let { deck }: { deck: Deck } = $props();
@@ -202,7 +203,7 @@
 		{#key current.id}
 			<div class="question" in:fly={{ y: 14, duration: 300 }}>
 				<div class="prompt" class:definition={!deck.reverse}>
-					<p>{deck.prompt(current.term)}</p>
+					<p><Rich text={deck.prompt(current.term)} /></p>
 				</div>
 
 				<div class="answers" bind:this={answers}>
@@ -218,7 +219,7 @@
 									onclick={(e) => choose(option, e.currentTarget)}
 								>
 									<span class="key num">{i + 1}</span>
-									<span class="text">{answerOf(option)}</span>
+									<span class="text"><Rich text={answerOf(option)} /></span>
 								</button>
 							{/each}
 						</div>
@@ -252,7 +253,7 @@
 							{#if outcome && outcome.grade !== 'right'}
 								<div class="reveal" in:fly={{ y: -6, duration: 220 }}>
 									{#if outcome.typed && !outcome.correct}<s>{outcome.typed}</s>{/if}
-									<p class:good={outcome.correct}>{answerOf(current.term)}</p>
+									<p class:good={outcome.correct}><Rich text={answerOf(current.term)} /></p>
 								</div>
 							{/if}
 							<div class="row">
@@ -275,7 +276,7 @@
 						</div>
 					{:else}
 						<div class="shown" in:fly={{ y: -10, duration: 260 }}>
-							<p>{current.term.definition}</p>
+							<p><Rich text={current.term.definition} /></p>
 						</div>
 						<div class="row">
 							<button class="secondary missed" onclick={() => recall(false)}

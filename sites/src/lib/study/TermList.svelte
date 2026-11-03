@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Star from '@lucide/svelte/icons/star';
 	import { day, spell, type Deck, type Term } from './deck.svelte';
+	import Rich from './Rich.svelte';
+	import { plain } from './rich.svelte';
 
 	let {
 		deck,
@@ -39,12 +41,12 @@
 				{/if}
 				<li class="entry" class:outside={ready && !studied.has(t.term)}>
 					<button class="row" title="Open in flashcards" onclick={() => onpick(t.term)}>
-						<span class="term">{t.term}</span>
-						<span class="definition">{t.definition}</span>
+						<span class="term"><Rich text={t.term} /></span>
+						<span class="definition"><Rich text={t.definition} /></span>
 					</button>
 					<button
 						class="star"
-						aria-label="Star {t.term}"
+						aria-label="Star {plain(t.term)}"
 						aria-pressed={deck.starred.has(t.term)}
 						onclick={() => deck.toggleStar(t.term)}
 					>

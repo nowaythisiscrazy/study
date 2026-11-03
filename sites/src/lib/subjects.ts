@@ -15,7 +15,14 @@ export type DeckFile = {
 };
 
 export type Category = { path: Pathname; name: string; count: number; noun: string };
-export type Subject = { path: Pathname; name: string; description: string; categories: Category[] };
+export type Subject = {
+	path: Pathname;
+	name: string;
+	description: string;
+	categories: Category[];
+	/** the main deck's terms, which the subject's other decks explain wherever they use them */
+	glossary: Term[];
+};
 
 // every folder with a deck.json is a route, so the list builds itself
 const files = import.meta.glob<DeckFile>('/src/routes/**/deck.json', {
@@ -37,9 +44,16 @@ export const subjects: Subject[] = (() => {
 		const root = `/${path.split('/')[1]}` as Pathname;
 		let subject = by.get(root);
 		if (!subject) {
-			subject = { path: root, name: deck.subject, description: deck.description, categories: [] };
+			subject = {
+				path: root,
+				name: deck.subject,
+				description: deck.description,
+				categories: [],
+				glossary: []
+			};
 			by.set(root, subject);
 		}
+		if (!deck.category) subject.glossary = deck.terms;
 		subject.categories.push({
 			path,
 			name: deck.category ?? 'Terms',

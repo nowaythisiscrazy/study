@@ -11,6 +11,8 @@
 	import ThemeToggle from '../ThemeToggle.svelte';
 	import { subjects } from '../subjects';
 	import { Deck, type Mode, type Term } from './deck.svelte';
+	import { Glossary, Tip, provideGloss } from './rich.svelte';
+	import GlossTip from './GlossTip.svelte';
 	import Settings from './Settings.svelte';
 	import Flashcards from './Flashcards.svelte';
 	import Learn from './Learn.svelte';
@@ -50,10 +52,17 @@
 		...(deck.questions ? [] : [{ id: 'gravity' as const, label: 'Gravity' }])
 	];
 
-	/** this deck's subject's other decks, to switch between */
-	const categories = $derived(
-		subjects.find((s) => s.categories.some((c) => c.path === page.route.id))?.categories ?? []
+	// a page is one route for its whole life, so its subject never changes
+	const home = untrack(() =>
+		subjects.find((s) => s.categories.some((c) => c.path === page.route.id))
 	);
+	/** this deck's subject's other decks, to switch between */
+	const categories = home?.categories ?? [];
+
+	// questions lean on the subject's terms, so each one they use can be looked up in place
+	const tip = new Tip();
+	const glossed = deck.questions && !!home?.glossary.length;
+	if (glossed) provideGloss({ glossary: new Glossary(home!.glossary), tip });
 
 	// modes shuffle and read saved progress, neither of which can happen while prerendering
 	let ready = $state(false);
@@ -252,6 +261,9 @@
 	</section>
 
 	<TermList {deck} {ready} onpick={pick} />
+	{#if glossed}
+		<GlossTip {tip} />
+	{/if}
 </main>
 
 <style>

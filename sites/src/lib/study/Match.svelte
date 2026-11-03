@@ -4,6 +4,8 @@
 	import { gsap } from 'gsap';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import { load, save, type Deck } from './deck.svelte';
+	import Rich from './Rich.svelte';
+	import { plain } from './rich.svelte';
 	import { seconds, shuffle } from './answers';
 
 	let { deck }: { deck: Deck } = $props();
@@ -131,7 +133,7 @@
 
 	/** long definitions shrink to fit their tile */
 	function size(tile: Tile): string {
-		const n = tile.text.length;
+		const n = plain(tile.text).length;
 		if (tile.side === 'term') return n > 28 ? '1rem' : '1.125rem';
 		return n < 80 ? '0.9375rem' : n < 140 ? '0.875rem' : '0.8125rem';
 	}
@@ -170,7 +172,7 @@
 					class:bad={tile.flash === 'bad'}
 					class:matched={tile.matched}
 					style:--size={size(tile)}
-					onclick={(e) => pick(tile, e.currentTarget)}>{tile.text}</button
+					onclick={(e) => pick(tile, e.currentTarget)}><Rich text={tile.text} gloss={false} /></button
 				>
 			{/each}
 		</div>

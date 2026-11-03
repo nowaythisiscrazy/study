@@ -5,6 +5,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import X from '@lucide/svelte/icons/x';
 	import type { Deck, Term } from './deck.svelte';
+	import Rich from './Rich.svelte';
 	import { choices, distractors, grade, shuffle } from './answers';
 
 	let { deck }: { deck: Deck } = $props();
@@ -215,8 +216,10 @@
 
 					{#if q.kind === 'truefalse'}
 						<div class="pair">
-							<p class="side term">{deck.reverse ? q.term.term : q.shown.term}</p>
-							<p class="side definition">{deck.reverse ? q.shown.definition : q.term.definition}</p>
+							<p class="side term"><Rich text={deck.reverse ? q.term.term : q.shown.term} /></p>
+							<p class="side definition">
+								<Rich text={deck.reverse ? q.shown.definition : q.term.definition} />
+							</p>
 						</div>
 						<div class="options two">
 							{#each [true, false] as verdict (verdict)}
@@ -231,10 +234,10 @@
 							{/each}
 						</div>
 						{#if graded && !results[i] && q.shown !== q.term}
-							<p class="fix">{answerOf(q.term)}</p>
+							<p class="fix"><Rich text={answerOf(q.term)} /></p>
 						{/if}
 					{:else if q.kind === 'choice'}
-						<p class="prompt" class:long={!deck.reverse}>{deck.prompt(q.term)}</p>
+						<p class="prompt" class:long={!deck.reverse}><Rich text={deck.prompt(q.term)} /></p>
 						<div class="options" class:long={deck.reverse}>
 							{#each q.options as option, n (option.term)}
 								<button
@@ -243,12 +246,12 @@
 									class:right={graded && option === q.term}
 									class:wrong={graded && r.pick === n && option !== q.term}
 									disabled={graded}
-									onclick={() => respond(i, { pick: n })}>{answerOf(option)}</button
+									onclick={() => respond(i, { pick: n })}><Rich text={answerOf(option)} /></button
 								>
 							{/each}
 						</div>
 					{:else}
-						<p class="prompt long">{deck.prompt(q.term)}</p>
+						<p class="prompt long"><Rich text={deck.prompt(q.term)} /></p>
 						<input
 							class="answer"
 							bind:value={r.typed}
@@ -261,7 +264,7 @@
 							onkeydown={(e) => e.key === 'Enter' && onward(i)}
 						/>
 						{#if graded && !results[i]}
-							<p class="fix">{answerOf(q.term)}</p>
+							<p class="fix"><Rich text={answerOf(q.term)} /></p>
 						{/if}
 					{/if}
 				</article>

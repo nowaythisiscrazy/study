@@ -4,6 +4,7 @@
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import { day, spell, type Deck, type Range, type Term } from './deck.svelte';
+	import { plain } from './rich.svelte';
 
 	let { deck }: { deck: Deck } = $props();
 
@@ -142,7 +143,7 @@
 							{#each runs as run, i (i)}
 								<optgroup label={run.label}>
 									{#each run.terms as t (t.term)}
-										<option value={t.term}>{t.term}</option>
+										<option value={t.term}>{plain(t.term)}</option>
 									{/each}
 								</optgroup>
 							{/each}

@@ -1,12 +1,15 @@
 <!--
 	A whole study set: flashcards, learn, test, and two games over one list of terms.
-	Every subject route renders one of these with its own deck.
+	Every deck route renders one of these with its own deck.
 -->
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import { gsap } from 'gsap';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ThemeToggle from '../ThemeToggle.svelte';
+	import { subjects } from '../subjects';
 	import { Deck, type Mode, type Term } from './deck.svelte';
 	import Settings from './Settings.svelte';
 	import Flashcards from './Flashcards.svelte';
@@ -19,19 +22,38 @@
 	let {
 		subject,
 		description,
+		category,
+		style,
 		terms
-	}: { subject: string; description: string; terms: Term[] } = $props();
+	}: {
+		subject: string;
+		description: string;
+		/** left out on a subject's main deck, its terms */
+		category?: string;
+		/** "questions" when each term is a question and its definition the answer */
+		style?: string;
+		terms: Term[];
+	} = $props();
+
+	// a route hands over one deck for the life of the page; the main deck keeps the
+	// storage it had before subjects grew categories
+	const deck = untrack(
+		() => new Deck(category ? `${subject}:${category}` : subject, terms, style === 'questions')
+	);
 
 	const modes: { id: Mode; label: string }[] = [
 		{ id: 'cards', label: 'Flashcards' },
 		{ id: 'learn', label: 'Learn' },
 		{ id: 'test', label: 'Test' },
 		{ id: 'match', label: 'Match' },
-		{ id: 'gravity', label: 'Gravity' }
+		// typing a whole answer before it lands isn't a game anyone can win
+		...(deck.questions ? [] : [{ id: 'gravity' as const, label: 'Gravity' }])
 	];
 
-	// a route hands over one deck for the life of the page
-	const deck = untrack(() => new Deck(subject, terms));
+	/** this deck's subject's other decks, to switch between */
+	const categories = $derived(
+		subjects.find((s) => s.categories.some((c) => c.path === page.route.id))?.categories ?? []
+	);
 
 	// modes shuffle and read saved progress, neither of which can happen while prerendering
 	let ready = $state(false);
@@ -149,6 +171,15 @@
 		<div class="title">
 			<h1>{subject}</h1>
 			<p>{description}</p>
+			{#if categories.length > 1}
+				<nav class="categories segments" aria-label="Category">
+					{#each categories as c (c.path)}
+						<a href={resolve(c.path)} aria-current={c.path === page.route.id ? 'page' : undefined}
+							>{c.name}</a
+						>
+					{/each}
+				</nav>
+			{/if}
 		</div>
 
 		<div class="options">
@@ -213,8 +244,8 @@
 				{/key}
 			{:else}
 				<div class="empty panel" in:fly={{ y: 10, duration: 280 }}>
-					<p>No terms match these settings.</p>
-					<button class="secondary" onclick={() => deck.widen()}>Study all terms</button>
+					<p>No {deck.noun.many} match these settings.</p>
+					<button class="secondary" onclick={() => deck.widen()}>Study all {deck.noun.many}</button>
 				</div>
 			{/if}
 		{/if}
@@ -254,6 +285,35 @@
 		margin-top: 12px;
 		color: var(--graphite);
 		font-size: 1.0625rem;
+	}
+
+	/* links, so each category is its own page, dressed as the segmented control */
+	.categories {
+		width: fit-content;
+		margin-top: 20px;
+	}
+
+	.categories a {
+		padding: 6px 14px;
+		border-radius: 4px;
+		font-size: 0.9375rem;
+		color: var(--graphite);
+		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			background-color 0.15s,
+			color 0.15s,
+			box-shadow 0.15s;
+	}
+
+	.categories a:hover {
+		color: var(--ink);
+	}
+
+	.categories a[aria-current='page'] {
+		background: var(--paper);
+		color: var(--ink);
+		box-shadow: var(--shadow-low);
 	}
 
 	/* the settings popover hangs from here, flush with the page edge */

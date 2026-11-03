@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { gsap } from 'gsap';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -7,11 +7,12 @@
 
 	let { deck }: { deck: Deck } = $props();
 
-	const RANGES: { id: Range['kind']; label: string }[] = [
+	// a page keeps one deck, so its noun never changes
+	const RANGES: { id: Range['kind']; label: string }[] = untrack(() => [
 		{ id: 'all', label: 'All' },
 		{ id: 'dates', label: 'By date' },
-		{ id: 'upto', label: 'Up to a term' }
-	];
+		{ id: 'upto', label: `Up to a ${deck.noun.one}` }
+	]);
 
 	let open = $state(false);
 	let panel = $state<HTMLElement>();
@@ -133,7 +134,7 @@
 					</div>
 				{:else if deck.range.kind === 'upto'}
 					<label class="picker">
-						<span class="visually-hidden">Last term to study</span>
+						<span class="visually-hidden">Last {deck.noun.one} to study</span>
 						<select
 							value={deck.range.term}
 							onchange={(e) => (deck.range = { kind: 'upto', term: e.currentTarget.value })}
@@ -151,7 +152,7 @@
 				{/if}
 
 				<p class="count">
-					<span class="num">{deck.pool.length}</span> of <span class="num">{deck.terms.length}</span> terms
+					<span class="num">{deck.pool.length}</span> of <span class="num">{deck.terms.length}</span> {deck.noun.many}
 				</p>
 			</section>
 
@@ -169,17 +170,20 @@
 				</label>
 			</section>
 
-			<section>
-				<h3 class="label" id="answer-label">Answer with</h3>
-				<div class="segments" role="radiogroup" aria-labelledby="answer-label">
-					<button role="radio" aria-checked={!deck.reverse} onclick={() => (deck.reverse = false)}
-						>Term</button
-					>
-					<button role="radio" aria-checked={deck.reverse} onclick={() => (deck.reverse = true)}
-						>Definition</button
-					>
-				</div>
-			</section>
+			<!-- a question deck only ever answers with the answer -->
+			{#if !deck.questions}
+				<section>
+					<h3 class="label" id="answer-label">Answer with</h3>
+					<div class="segments" role="radiogroup" aria-labelledby="answer-label">
+						<button role="radio" aria-checked={!deck.reverse} onclick={() => (deck.reverse = false)}
+							>Term</button
+						>
+						<button role="radio" aria-checked={deck.reverse} onclick={() => (deck.reverse = true)}
+							>Definition</button
+						>
+					</div>
+				</section>
+			{/if}
 		</div>
 	{/if}
 </div>

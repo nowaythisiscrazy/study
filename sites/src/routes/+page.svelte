@@ -1,14 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Pathname } from '$app/types';
-	import { ThemeToggle, type Term } from '$lib';
-
-	type Deck = { subject: string; description: string; terms: Term[] };
-
-	// every subject folder with a deck.json is a route, so the list builds itself
-	const decks = Object.entries(
-		import.meta.glob<Deck>('./*/deck.json', { eager: true, import: 'default' })
-	).map(([file, deck]) => ({ path: `/${file.split('/')[1]}` as Pathname, ...deck }));
+	import { ThemeToggle, subjects } from '$lib';
 </script>
 
 <svelte:head>
@@ -21,13 +13,22 @@
 		<ThemeToggle />
 	</header>
 	<ul>
-		{#each decks as deck (deck.path)}
+		{#each subjects as subject (subject.path)}
 			<li>
-				<a href={resolve(deck.path)}>
-					<span class="subject">{deck.subject}</span>
-					<span class="description">{deck.description}</span>
-					<span class="count num">{deck.terms.length} terms</span>
+				<a class="main" href={resolve(subject.path)}>
+					<span class="subject">{subject.name}</span>
+					<span class="description">{subject.description}</span>
 				</a>
+				<ul class="categories">
+					{#each subject.categories as c (c.path)}
+						<li>
+							<a href={resolve(c.path)}>
+								<span class="category">{c.name}</span>
+								<span class="count num">{c.count} {c.noun}</span>
+							</a>
+						</li>
+					{/each}
+				</ul>
 			</li>
 		{/each}
 	</ul>
@@ -67,12 +68,14 @@
 	}
 
 	a {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		gap: 4px 24px;
-		padding: 22px 0;
 		color: inherit;
 		text-decoration: none;
+	}
+
+	.main {
+		display: grid;
+		gap: 4px;
+		padding: 22px 0 14px;
 	}
 
 	.subject {
@@ -83,20 +86,44 @@
 		line-height: 1.1;
 	}
 
-	a:hover .subject {
+	.main:hover .subject,
+	.categories a:hover .category {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
 		text-underline-offset: 4px;
 	}
 
 	.description {
-		grid-row: 2;
 		color: var(--graphite);
 	}
 
+	/* each of a subject's decks, indented under it like a table of contents */
+	.categories {
+		margin: 0 0 14px;
+		padding: 0 0 0 18px;
+		list-style: none;
+	}
+
+	.categories li {
+		border: 0;
+	}
+
+	.categories a {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: 24px;
+		padding: 6px 0;
+	}
+
+	.category {
+		font-family: var(--display);
+		font-size: 1.125rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+
 	.count {
-		grid-row: span 2;
-		align-self: center;
 		color: var(--graphite);
 		font-size: 0.9375rem;
 	}

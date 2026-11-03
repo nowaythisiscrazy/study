@@ -33,7 +33,33 @@ src/routes/anth/
 - `added` is optional: when the content a term came from was posted. The scraper records it for
   every module and topic in `downloads/<course>/manifest.json`. A date range never drops an undated
   term.
-- The index page lists every folder with a `deck.json` on its own.
+- The index page lists every subject once, with each of its categories under it.
+
+## Adding a category
+
+A subject's own `deck.json` is its "Terms". Any other category is a folder inside the subject with
+the same page and a `deck.json` that names it:
+
+```
+src/routes/anth/lectures/
+  +page.svelte
+  deck.json
+```
+
+```json
+{
+	"subject": "Anthropology",
+	"category": "Guest Lectures",
+	"description": "What each guest lecturer argued, drilled as multiple choice",
+	"style": "questions",
+	"terms": [{ "term": "According to Holmes, …?", "definition": "…", "added": "…" }]
+}
+```
+
+- The study page shows a switch between a subject's categories, and each one keeps its own stars
+  and progress.
+- `"style": "questions"` makes each term a question and its definition the answer: cards always
+  prompt with the question, nothing asks for a typed answer, and Gravity is left out.
 
 ## Developing
 

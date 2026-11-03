@@ -142,7 +142,9 @@
 <div class="match" bind:this={root}>
 	{#if phase === 'ready'}
 		<div class="panel" in:fly={{ y: 14, duration: 300 }}>
-			<p class="how">Match each term with its definition. Wrong pairs add a second.</p>
+			<p class="how">
+				Match each {deck.noun.one} with its {deck.noun.back}. Wrong pairs add a second.
+			</p>
 			<button class="primary" onclick={begin}>Start game</button>
 			{#if best !== null}
 				<p class="caption">Best <span class="num">{seconds(best)}</span>s</p>

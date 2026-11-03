@@ -271,7 +271,7 @@
 						</form>
 					{:else if !revealed}
 						<div class="row">
-							<button class="primary" onclick={() => (revealed = true)}>Show definition</button>
+							<button class="primary" onclick={() => (revealed = true)}>Show {deck.noun.back}</button>
 						</div>
 					{:else}
 						<div class="shown" in:fly={{ y: -10, duration: 260 }}>

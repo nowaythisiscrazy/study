@@ -20,7 +20,7 @@
 
 <section class="terms">
 	<header>
-		<h2>Terms <span class="num">{deck.terms.length}</span></h2>
+		<h2>{deck.noun.heading} <span class="num">{deck.terms.length}</span></h2>
 		<div class="segments" role="radiogroup" aria-label="Show">
 			<button role="radio" aria-checked={filter === 'all'} onclick={() => (filter = 'all')}
 				>All</button
@@ -54,7 +54,7 @@
 			{/each}
 		</ul>
 	{:else}
-		<p class="empty">Star terms to study them on their own.</p>
+		<p class="empty">Star {deck.noun.many} to study them on their own.</p>
 	{/if}
 </section>
 

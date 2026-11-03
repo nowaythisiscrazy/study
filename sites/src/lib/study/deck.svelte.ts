@@ -5,6 +5,12 @@ export type Term = { term: string; definition: string; added?: string };
 
 export type Mode = 'cards' | 'learn' | 'test' | 'match' | 'gravity';
 
+/** what a deck calls its cards and the side that answers them, for every label that names them */
+export type Noun = { one: string; many: string; heading: string; back: string };
+
+const TERMS: Noun = { one: 'term', many: 'terms', heading: 'Terms', back: 'definition' };
+const QUESTIONS: Noun = { one: 'question', many: 'questions', heading: 'Questions', back: 'answer' };
+
 /** which terms to study, by when they were added to the course */
 export type Range =
 	| { kind: 'all' }
@@ -43,11 +49,18 @@ export function spell(dayString: string): string {
 	return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
 }
 
-/** One subject's terms plus what the viewer has marked on them, shared by every study mode. */
+/**
+ * One deck's terms plus what the viewer has marked on them, shared by every study mode.
+ *
+ * In a question deck each term is a question and its definition the answer, so it is always
+ * prompted with the term.
+ */
 export class Deck {
 	readonly terms: Term[];
 	/** prefix for everything this deck keeps in local storage */
 	readonly key: string;
+	readonly questions: boolean;
+	readonly noun: Noun;
 
 	starred = new SvelteSet<string>();
 	/** prompt with the term and answer with the definition, instead of the other way round */
@@ -56,9 +69,14 @@ export class Deck {
 	range = $state<Range>({ kind: 'all' });
 	mode = $state<Mode>('cards');
 
-	constructor(subject: string, terms: Term[]) {
+	/** `name` keeps each deck's progress apart, so it must be unique across the site */
+	constructor(name: string, terms: Term[], questions = false) {
 		this.terms = terms;
-		this.key = `study:${subject}`;
+		this.key = `study:${name}`;
+		this.questions = questions;
+		this.noun = questions ? QUESTIONS : TERMS;
+		// a whole answer is too much to type, or to be prompted with
+		this.reverse = questions;
 	}
 
 	/** every day something was added, earliest first */
@@ -113,6 +131,11 @@ export class Deck {
 		return this.reverse ? t.definition : t.term;
 	}
 
+	/** whether flashcards land definition side up; a question always comes before its answer */
+	get definitionUp(): boolean {
+		return this.reverse && !this.questions;
+	}
+
 	toggleStar(term: string): void {
 		if (!this.starred.delete(term)) this.starred.add(term);
 	}
@@ -131,7 +154,7 @@ export class Deck {
 			mode?: Mode;
 		}>(this.key, {});
 		for (const term of saved.starred ?? []) this.starred.add(term);
-		this.reverse = saved.reverse ?? false;
+		this.reverse = this.questions || (saved.reverse ?? false);
 		this.starredOnly = saved.starredOnly ?? false;
 		this.mode = saved.mode ?? 'cards';
 		const range = saved.range;

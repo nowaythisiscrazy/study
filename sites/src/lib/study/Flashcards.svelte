@@ -452,11 +452,11 @@
 				onkeydown={(e) => e.key === 'Enter' && flip()}
 			>
 				<div class="flipper" bind:this={flipper}>
-					<div class="face front" class:definition={deck.reverse} aria-hidden={flipped}>
-						<p style:--fit={fit(card.term)}>{deck.reverse ? card.definition : card.term}</p>
+					<div class="face front" class:definition={deck.definitionUp} aria-hidden={flipped}>
+						<p style:--fit={fit(card.term)}>{deck.definitionUp ? card.definition : card.term}</p>
 					</div>
-					<div class="face back" class:definition={!deck.reverse} aria-hidden={!flipped}>
-						<p style:--fit={fit(card.term)}>{deck.reverse ? card.term : card.definition}</p>
+					<div class="face back" class:definition={!deck.definitionUp} aria-hidden={!flipped}>
+						<p style:--fit={fit(card.term)}>{deck.definitionUp ? card.term : card.definition}</p>
 					</div>
 				</div>
 				<span class="tint known" bind:this={tintKnown}><Check size={44} strokeWidth={2.5} /></span>

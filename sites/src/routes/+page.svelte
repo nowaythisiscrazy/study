@@ -20,13 +20,18 @@
 					<span class="description">{subject.description}</span>
 				</a>
 				<ul class="categories">
-					{#each subject.categories as c (c.path)}
-						<li>
-							<a href={resolve(c.path)}>
-								<span class="category">{c.name}</span>
-								<span class="count num">{c.count} {c.noun}</span>
-							</a>
-						</li>
+					{#each subject.sections as section (section.name)}
+						{#if subject.sections.length > 1}
+							<li class="section">{section.name}</li>
+						{/if}
+						{#each section.categories as c (c.path)}
+							<li>
+								<a href={resolve(c.path)}>
+									<span class="category">{c.name}</span>
+									<span class="count num">{c.count} {c.noun}</span>
+								</a>
+							</li>
+						{/each}
 					{/each}
 				</ul>
 			</li>
@@ -114,6 +119,16 @@
 		align-items: baseline;
 		gap: 24px;
 		padding: 6px 0;
+	}
+
+	/* a section's name heads its run of categories */
+	.categories .section {
+		padding: 14px 0 2px;
+		color: var(--graphite);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
 	}
 
 	.category {

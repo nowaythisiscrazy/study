@@ -63,6 +63,28 @@ src/routes/anth/lectures/
 - Question decks underline the subject's terms wherever their text uses them, with the definition
   on hover or tap. A subject whose own deck names a category has no terms, so nothing is underlined.
 
+## Likely and All
+
+A term marked `"likely": true` belongs to the subject's Likely section as well as All. The index and
+the study page then show both sections, Likely first. Likely decks read the same `deck.json` as All
+and keep only the marked terms, so the two never drift apart.
+
+Each category's Likely page lives in the subject's `likely` folder, mirroring the categories, and
+passes `likely` to `Study`:
+
+```
+src/routes/anth/likely/
+  +page.svelte            imports ../deck.json
+  concepts/+page.svelte   imports ../../concepts/deck.json
+```
+
+```svelte
+<Study {...deck} likely />
+```
+
+- A category with no likely terms is left out of the Likely section.
+- Each section keeps its own stars and progress.
+
 ## Developing
 
 ```sh

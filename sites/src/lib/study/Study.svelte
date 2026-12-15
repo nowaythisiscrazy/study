@@ -9,7 +9,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ThemeToggle from '../ThemeToggle.svelte';
-	import { subjects } from '../subjects';
+	import { subjects, type Category } from '../subjects';
 	import { Deck, type Mode, type Term } from './deck.svelte';
 	import { Glossary, Tip, provideGloss } from './rich.svelte';
 	import GlossTip from './GlossTip.svelte';
@@ -26,7 +26,8 @@
 		description,
 		category,
 		style,
-		terms
+		terms,
+		likely = false
 	}: {
 		subject: string;
 		description: string;
@@ -35,13 +36,20 @@
 		/** "questions" when each term is a question and its definition the answer */
 		style?: string;
 		terms: Term[];
+		/** the page is in its subject's Likely section, so it studies only the terms flagged likely */
+		likely?: boolean;
 	} = $props();
 
 	// a route hands over one deck for the life of the page; the main deck keeps the
 	// storage it had before subjects grew categories
-	const deck = untrack(
-		() => new Deck(category ? `${subject}:${category}` : subject, terms, style === 'questions')
-	);
+	const deck = untrack(() => {
+		const name = category ? `${subject}:${category}` : subject;
+		// each section keeps its own stars and progress, because a saved position or range
+		// would point at different terms in the other section
+		return likely
+			? new Deck(`${name}:Likely`, terms.filter((t) => t.likely), style === 'questions')
+			: new Deck(name, terms, style === 'questions');
+	});
 
 	const modes: { id: Mode; label: string }[] = [
 		{ id: 'cards', label: 'Flashcards' },
@@ -52,12 +60,23 @@
 		...(deck.questions ? [] : [{ id: 'gravity' as const, label: 'Gravity' }])
 	];
 
-	// a page is one route for its whole life, so its subject never changes
+	// a page is one route for its whole life, so its subject and section never change
+	const here = (c: Category) => c.path === page.route.id;
 	const home = untrack(() =>
-		subjects.find((s) => s.categories.some((c) => c.path === page.route.id))
+		subjects.find((s) => s.sections.some((section) => section.categories.some(here)))
 	);
-	/** this deck's subject's other decks, to switch between */
-	const categories = home?.categories ?? [];
+	const section = untrack(() => home?.sections.find((s) => s.categories.some(here)));
+	/** the other decks in this deck's section, to switch between */
+	const categories = section?.categories ?? [];
+	/** this category in each of the subject's sections, to switch between */
+	const sections = untrack(() => {
+		const name = categories.find(here)?.name;
+		return (home?.sections ?? []).map((s) => ({
+			name: s.name,
+			// a category with no likely terms has no Likely deck, so that section opens on its first
+			path: (s.categories.find((c) => c.name === name) ?? s.categories[0]).path
+		}));
+	});
 
 	// questions lean on the subject's terms, so each one they use can be looked up in place
 	const tip = new Tip();
@@ -180,8 +199,17 @@
 		<div class="title">
 			<h1>{subject}</h1>
 			<p>{description}</p>
+			{#if sections.length > 1}
+				<nav class="switch segments" aria-label="Section">
+					{#each sections as s (s.name)}
+						<a href={resolve(s.path)} aria-current={s.name === section?.name ? 'page' : undefined}
+							>{s.name}</a
+						>
+					{/each}
+				</nav>
+			{/if}
 			{#if categories.length > 1}
-				<nav class="categories segments" aria-label="Category">
+				<nav class="switch segments" aria-label="Category">
 					{#each categories as c (c.path)}
 						<a href={resolve(c.path)} aria-current={c.path === page.route.id ? 'page' : undefined}
 							>{c.name}</a
@@ -299,13 +327,17 @@
 		font-size: 1.0625rem;
 	}
 
-	/* links, so each category is its own page, dressed as the segmented control */
-	.categories {
+	/* links, so each section and category is its own page, dressed as the segmented control */
+	.switch {
 		width: fit-content;
 		margin-top: 20px;
 	}
 
-	.categories a {
+	.switch + .switch {
+		margin-top: 8px;
+	}
+
+	.switch a {
 		padding: 6px 14px;
 		border-radius: 4px;
 		font-size: 0.9375rem;
@@ -318,11 +350,11 @@
 			box-shadow 0.15s;
 	}
 
-	.categories a:hover {
+	.switch a:hover {
 		color: var(--ink);
 	}
 
-	.categories a[aria-current='page'] {
+	.switch a[aria-current='page'] {
 		background: var(--paper);
 		color: var(--ink);
 		box-shadow: var(--shadow-low);

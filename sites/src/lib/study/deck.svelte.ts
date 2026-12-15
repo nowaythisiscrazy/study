@@ -1,7 +1,10 @@
 import { SvelteSet } from 'svelte/reactivity';
 
-/** `added` is when the content the term came from was posted, as an ISO timestamp */
-export type Term = { term: string; definition: string; added?: string };
+/**
+ * `added` is when the content the term came from was posted, as an ISO timestamp. `likely` puts
+ * the term in its subject's Likely section as well as All.
+ */
+export type Term = { term: string; definition: string; added?: string; likely?: boolean };
 
 export type Mode = 'cards' | 'learn' | 'test' | 'match' | 'gravity';
 

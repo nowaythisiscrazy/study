@@ -15,14 +15,22 @@ export type DeckFile = {
 };
 
 export type Category = { path: Pathname; name: string; count: number; noun: string };
+/** one view of a subject's decks: every term, or only the terms flagged likely */
+export type Section = { name: string; categories: Category[] };
 export type Subject = {
 	path: Pathname;
 	name: string;
 	description: string;
-	categories: Category[];
+	/** "All", preceded by "Likely" when any of the subject's terms is flagged likely */
+	sections: Section[];
 	/** the main deck's terms, which the subject's other decks explain wherever they use them */
 	glossary: Term[];
 };
+
+/** A category's Likely deck lives in the subject's `likely` folder, which mirrors its categories. */
+function likelyPath(root: string, path: string): Pathname {
+	return `${root}/likely${path.slice(root.length)}` as Pathname;
+}
 
 // every folder with a deck.json is a route, so the list builds itself
 const files = import.meta.glob<DeckFile>('/src/routes/**/deck.json', {
@@ -30,9 +38,9 @@ const files = import.meta.glob<DeckFile>('/src/routes/**/deck.json', {
 	import: 'default'
 });
 
-/** every subject in path order, each with its categories, main deck first */
+/** every subject in path order, each with its sections, and each section with its categories, main deck first */
 export const subjects: Subject[] = (() => {
-	const by = new Map<string, Subject>();
+	const by = new Map<string, Omit<Subject, 'sections'> & { likely: Section; all: Section }>();
 	const decks = Object.entries(files)
 		.map(([file, deck]) => ({
 			path: file.slice('/src/routes'.length, -'/deck.json'.length) as Pathname,
@@ -48,18 +56,23 @@ export const subjects: Subject[] = (() => {
 				path: root,
 				name: deck.subject,
 				description: deck.description,
-				categories: [],
-				glossary: []
+				glossary: [],
+				likely: { name: 'Likely', categories: [] },
+				all: { name: 'All', categories: [] }
 			};
 			by.set(root, subject);
 		}
 		if (!deck.category) subject.glossary = deck.terms;
-		subject.categories.push({
-			path,
-			name: deck.category ?? 'Terms',
-			count: deck.terms.length,
-			noun: deck.style === 'questions' ? 'questions' : 'terms'
-		});
+		const name = deck.category ?? 'Terms';
+		const noun = deck.style === 'questions' ? 'questions' : 'terms';
+		subject.all.categories.push({ path, name, count: deck.terms.length, noun });
+		const likely = deck.terms.filter((t) => t.likely).length;
+		if (likely) {
+			subject.likely.categories.push({ path: likelyPath(root, path), name, count: likely, noun });
+		}
 	}
-	return [...by.values()];
+	return [...by.values()].map(({ likely, all, ...subject }) => ({
+		...subject,
+		sections: likely.categories.length ? [likely, all] : [all]
+	}));
 })();

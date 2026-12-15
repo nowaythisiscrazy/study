@@ -37,8 +37,8 @@ src/routes/anth/
 
 ## Adding a category
 
-A subject's own `deck.json` is its "Terms". Any other category is a folder inside the subject with
-the same page and a `deck.json` that names it:
+A subject's own `deck.json` is its "Terms" unless it names a `category`. Any other category is a
+folder inside the subject with the same page and a `deck.json` that names it:
 
 ```
 src/routes/anth/lectures/
@@ -60,6 +60,8 @@ src/routes/anth/lectures/
   and progress.
 - `"style": "questions"` makes each term a question and its definition the answer: cards always
   prompt with the question, nothing asks for a typed answer, and Gravity is left out.
+- Question decks underline the subject's terms wherever their text uses them, with the definition
+  on hover or tap. A subject whose own deck names a category has no terms, so nothing is underlined.
 
 ## Developing
 
